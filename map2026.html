@@ -1,24 +1,71 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <title>Intro to MapView - Create a 2D map | Sample | ArcGIS Maps SDK for JavaScript</title>
+    <title>中国高铁与灯光地图 | ArcGIS Maps SDK for JavaScript 5.0</title>
     <style>
       html,
-      body,
-      #viewDiv {
+      body {
         height: 100%;
+        margin: 0;
+        font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      }
+
+      /* ---------- 页眉样式 ---------- */
+      .app-header {
+        background: linear-gradient(135deg, #0b2b4a 0%, #1b4a6b 100%);
+        color: white;
+        padding: 0 24px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        z-index: 10;
+        box-sizing: border-box;
+      }
+
+      .app-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .app-title h1 {
+        font-weight: 500;
+        font-size: 1.4rem;
+        letter-spacing: 0.5px;
+        margin: 0;
+      }
+
+      .badge {
+        background-color: #3fa2d0;
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .app-header p {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin: 0;
+      }
+
+      /* 地图容器需要减去页眉高度，防止出现滚动条 */
+      #viewDiv {
+        height: calc(100% - 60px);  /* 100% 减去 header 高度 */
+        width: 100%;
         margin: 0;
       }
     </style>
 
     <link rel="stylesheet" href="https://js.arcgis.com/5.0/esri/themes/light/main.css" />
-    <!-- Load the ArcGIS Maps SDK for JavaScript from CDN -->
     <script type="module" src="https://js.arcgis.com/5.0/"></script>
 
     <script type="module">
-      const [Map, MapView,TileLayer,FeatureLayer,Legend,ScaleBar,Search,LayerList] = await $arcgis.import([
+      const [Map, MapView, TileLayer, FeatureLayer, Legend, ScaleBar, Search, LayerList] = await $arcgis.import([
         "@arcgis/core/Map.js",
         "@arcgis/core/views/MapView.js",
         "@arcgis/core/layers/TileLayer.js",
@@ -28,13 +75,17 @@
         "@arcgis/core/widgets/Search.js",
         "@arcgis/core/widgets/LayerList.js",
       ]);
-      const tlayer = new TileLayer({url: "https://www.geosceneonline.cn/server/rest/services/Hosted/全国灯光影像_WTL1/MapServer"});
 
-      const flayer = new FeatureLayer({url: "https://services.arcgis.com/nzS0F0zdNLvs7nc8/arcgis/rest/services/China_HSR_2016_lines/FeatureServer"});
-      
+      const tlayer = new TileLayer({
+        url: "https://www.geosceneonline.cn/server/rest/services/Hosted/%E5%85%A8%E5%9B%BD%E7%81%AF%E5%85%89%E5%BD%B1%E5%83%8F_WTL1/MapServer"
+      });
+
+      const flayer = new FeatureLayer({
+        url: "https://services.arcgis.com/nzS0F0zdNLvs7nc8/arcgis/rest/services/China_HSR_2016_lines/FeatureServer"
+      });
+
       const map1 = new Map({
         basemap: "topo-vector",
-        //layers: [flayer]
       });
       map1.layers.add(tlayer);
       map1.layers.add(flayer);
@@ -43,53 +94,53 @@
         container: "viewDiv",
         map: map1,
         zoom: 4,
-        center: [115, 25], // longitude, latitude
+        center: [115, 25],
       });
+
       let legend = new Legend({
-       view: view1,
+        view: view1,
         layerInfos: [
-      {
-        layer: flayer,
-        title:"中国高铁"
-      },
-      {
-        layer: tlayer,
-        title:"中国灯光"
-      }
-     ]
-     
+          {
+            layer: flayer,
+            title: "中国高铁"
+          },
+          {
+            layer: tlayer,
+            title: "中国灯光"
+          }
+        ]
       });
       view1.ui.add(legend, "bottom-right");
+
       let scaleBar = new ScaleBar({
         view: view1,
-        style:"ruler"
-     });
-     // Add widget to the bottom left corner of the view
-      view1.ui.add(scaleBar, {
-        position: "bottom-left"
-     });
-     
-     const searchWidget = new Search({
-       view: view1
-    });
-// Adds the search widget below other elements in
-// the top left corner of the view
-      view1.ui.add(searchWidget, {
-       position: "top-right",
-       index: 2
-    });
+        style: "ruler"
+      });
+      view1.ui.add(scaleBar, { position: "bottom-left" });
 
-    const layerList = new LayerList({
-  view: view1
-});
-// Adds widget below other elements in the top left corner of the view
-view1.ui.add(layerList, {
-  position: "top-right"
-});
+      const searchWidget = new Search({
+        view: view1
+      });
+      view1.ui.add(searchWidget, { position: "top-right", index: 2 });
+
+      const layerList = new LayerList({
+        view: view1
+      });
+      view1.ui.add(layerList, { position: "top-right" });
     </script>
   </head>
 
   <body>
+    <!-- 页眉区域 -->
+    <header class="app-header">
+      <div class="app-title">
+        <h1>🗺️ 中国高铁 · 灯光影像</h1>
+        <span class="badge">SDK 5.0</span>
+      </div>
+      <p>GeoScene Online 专题图层 | 模块化导入</p>
+    </header>
+
+    <!-- 地图容器 -->
     <div id="viewDiv"></div>
   </body>
 </html>
